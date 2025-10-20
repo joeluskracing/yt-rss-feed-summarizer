@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>{{ title }}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:#0b0b0c;color:#eaeaea}
+    header,form{padding:16px}
+    a{color:#8ab4ff;text-decoration:none}
+    .container{max-width:980px;margin:0 auto;padding:16px}
+    .card{background:#151518;border:1px solid #2a2a31;border-radius:16px;padding:16px;margin-bottom:14px}
+    .row{display:flex;gap:16px}
+    img.thumb{width:240px;border-radius:12px;object-fit:cover}
+    .title{font-size:18px;margin:0 0 8px}
+    .pill{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid #3a3a43;margin-left:8px}
+    .summary{white-space:pre-wrap;line-height:1.4;margin-top:8px}
+    .meta{font-size:12px;opacity:.7}
+    .debug{opacity:.6;font-size:12px;margin:8px 0}
+  </style>
+</head>
+<body>
+  <header class="container">
+    <h1 style="margin:0">{{ title }}</h1>
+    <form action="/" method="get">
+      <p>
+        <label>Feed URL:</label><br/>
+        <input type="url" name="feed" value="{{ feed }}" style="width:100%;max-width:780px;padding:10px;border-radius:10px;border:1px solid #3a3a43;background:#101014;color:#eaeaea" required>
+      </p>
+      <p>
+        <label>Model:</label><br/>
+        <select name="model" style="padding:10px;border-radius:10px;border:1px solid #3a3a43;background:#101014;color:#eaeaea">
+          <option value="ollama/llama3.1:8b">Ollama — llama3.1:8b (local)</option>
+        </select>
+      </p>
+      <button type="submit" style="padding:10px 14px;border-radius:10px;border:1px solid #3a3a43;background:#1a1a22;color:#eaeaea;cursor:pointer">Load feed</button>
+    </form>
+    {% if debug %}
+      <div class="debug">Debug: {{ debug }}</div>
+    {% endif %}
+  </header>
+
+  <main class="container">
+    {% if items|length == 0 and feed %}
+      <div class="card">No entries found or nothing rendered. Check server logs for details.</div>
+    {% endif %}
+
+    {% for it in items %}
+    <article class="card">
+      <div class="row">
+        {% if it.thumb %}<a href="{{ it.link }}"><img class="thumb" src="{{ it.thumb }}" alt="thumbnail"></a>{% endif %}
+        <div>
+          <h3 class="title"><a href="{{ it.link }}">{{ it.title }}</a>
+            {% if it.has_cc %}<span class="pill">CC</span>{% else %}<span class="pill">No CC</span>{% endif %}
+          </h3>
+          <div class="meta">{{ it.published }}</div>
+          {% if it.summary %}
+            <div class="summary">{{ it.summary }}</div>
+          {% else %}
+            <div class="summary" style="opacity:.7">No transcript found or summarization pending.</div>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </main>
+</body>
+</html>
